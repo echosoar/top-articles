@@ -12530,12 +12530,24 @@
   },
   {
     "channel": "博客",
+    "publishTime": "2026/06/05",
+    "title": "置身钉内",
+    "category": "其他",
+    "reads": 10,
+    "likes": 1,
+    "shares": 1,
+    "author": "滕雅辛",
+    "statTime": "2026-11-11",
+    "url": "https://gist.github.com/horaceho/4be04df73b1f1ede458ad5cec2b94132"
+  },
+  {
+    "channel": "博客",
     "publishTime": "2011/07/18",
     "title": "程序员技术练级攻略",
     "category": "其他",
     "reads": 10,
-    "likes": 2.5,
-    "shares": 0,
+    "likes": 1,
+    "shares": 1,
     "author": "陈皓",
     "statTime": "2026-12-10",
     "url": "https://coolshell.cn/articles/4990.html"
