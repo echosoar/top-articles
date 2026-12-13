@@ -2,15 +2,15 @@
   "words": [
     {
       "word": "北京",
-      "count": 5
+      "count": 9
     },
     {
       "word": "上海",
-      "count": 6
+      "count": 9
     },
     {
       "word": "杭州",
-      "count": 7
+      "count": 8
     },
     {
       "word": "郑州",
@@ -18,23 +18,27 @@
     },
     {
       "word": "香港",
-      "count": 4
+      "count": 5
+    },
+    {
+      "word": "世界",
+      "count": 11
     },
     {
       "word": "中国",
-      "count": 34
+      "count": 42
     },
     {
       "word": "美国",
-      "count": 16
+      "count": 21
     },
     {
       "word": "日本",
-      "count": 6
+      "count": 10
     },
     {
       "word": "印度",
-      "count": 5
+      "count": 7
     },
     {
       "word": "伊朗",
@@ -43,6 +47,14 @@
     {
       "word": "巴基斯坦",
       "count": 2
+    },
+    {
+      "word": "以色列",
+      "count": 2
+    },
+    {
+      "word": "韩国",
+      "count": 4
     },
     {
       "word": "特朗普",
@@ -66,7 +78,7 @@
     },
     {
       "word": "张雪峰",
-      "count": 3
+      "count": 6
     },
     {
       "word": "王虹",
@@ -74,7 +86,7 @@
     },
     {
       "word": "杨振宁",
-      "count": 2
+      "count": 3
     },
     {
       "word": "景甜",
@@ -82,31 +94,31 @@
     },
     {
       "word": "生活",
-      "count": 8
+      "count": 10
     },
     {
       "word": "工作",
-      "count": 8
+      "count": 11
     },
     {
       "word": "家庭",
-      "count": 6
+      "count": 8
     },
     {
       "word": "运动",
-      "count": 6
+      "count": 9
     },
     {
       "word": "故事",
-      "count": 7
+      "count": 8
     },
     {
       "word": "历史",
-      "count": 4
+      "count": 5
     },
     {
       "word": "教育",
-      "count": 4
+      "count": 6
     },
     {
       "word": "战争",
@@ -114,27 +126,71 @@
     },
     {
       "word": "出轨",
-      "count": 5
-    },
-    {
-      "word": "开源",
-      "count": 3
-    },
-    {
-      "word": "华为",
       "count": 4
     },
     {
+      "word": "开源",
+      "count": 6
+    },
+    {
+      "word": "中产",
+      "count": 6
+    },
+    {
+      "word": "明星",
+      "count": 4
+    },
+    {
+      "word": "癌",
+      "count": 5
+    },
+    {
+      "word": "男",
+      "count": 5
+    },
+    {
+      "word": "女",
+      "count": 5
+    },
+    {
+      "word": "孩子",
+      "count": 19
+    },
+    {
+      "word": "华为",
+      "count": 5
+    },
+    {
       "word": "英伟达",
+      "count": 4
+    },
+    {
+      "word": "手机",
+      "count": 6
+    },
+    {
+      "word": "微信",
+      "count": 6
+    },
+    {
+      "word": "腾讯",
       "count": 2
     },
     {
       "word": "新冠",
-      "count": 2
+      "count": 3
     },
     {
       "word": "年度",
-      "count": 2
+      "count": 5
+    },
+    {
+      "word": "智能",
+      "count": 5
+    },
+    {
+      "word": "模型",
+      "count": 5
     }
   ]
 }
