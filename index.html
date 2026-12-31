@@ -14,6 +14,20 @@ h1{margin:0;color:var(--strong);font-size:32px;font-weight:650;letter-spacing:-.
 .description,#status{margin:12px 0 0;color:var(--muted);font-size:14px}
 #status{margin:0;white-space:nowrap}
 .table-wrap{overflow-x:auto}
+.list{position:relative}
+tr.locked td{filter:blur(6px);user-select:none;pointer-events:none}
+.paywall{position:absolute;right:0;bottom:0;left:0;display:flex;align-items:flex-start;justify-content:center;padding:48px 0;background:linear-gradient(rgba(255,255,255,.2),rgba(255,255,255,.85) 60%,#fff)}
+.paywall[hidden]{display:none}
+.paywall-box{width:min(100%,560px);padding:28px;border:1px solid var(--line);border-radius:12px;background:#fff;box-shadow:0 12px 40px rgba(0,0,0,.1);text-align:center}
+.paywall-box h2{margin:0;color:var(--strong);font-size:22px;font-weight:700}
+.paywall-box p{margin:12px 0 20px;color:var(--muted);font-size:14px;line-height:1.8}
+.paywall-box p a{border-bottom:1px dotted currentColor}
+.paywall-box p a:hover{text-decoration:none}
+.paywall-form{display:flex;gap:8px}
+.paywall-form input{flex:1;min-width:0;padding:10px 12px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:14px}
+.paywall-form button{padding:10px 20px;border:0;border-radius:8px;background:var(--strong);color:#fff;font:inherit;font-size:14px;cursor:pointer}
+.paywall-box .paywall-error{margin:10px 0 0;color:#d4380d;font-size:13px}
+.paywall-error:empty{display:none}
 table{width:100%;min-width:1000px;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
 th,td{padding:18px 14px;text-align:left;vertical-align:middle;white-space:nowrap}
 th:first-child,td:first-child{padding-left:0}
@@ -91,10 +105,23 @@ a.chip:hover{text-decoration:none;border-color:var(--strong);color:var(--strong)
 </div>
 <div id="filters"><span id="filter-chips" style="display:contents"></span><button class="chip" id="more-filter-btn" type="button">筛选</button><button class="chip" id="rank-btn" type="button">统计</button><a class="chip" href="https://github.com/echosoar/top-articles/issues/new" target="_blank" rel="noopener noreferrer">Github</a><a class="chip" href="https://x.com/codersoar" target="_blank" rel="noopener noreferrer">X/Twitter</a></div>
 <div class="filter-summary" id="filter-summary"><span id="filter-summary-text"></span><button class="filter-clear" id="filter-clear" type="button" aria-label="清除所有更多筛选">×</button></div>
+<div class="list">
 <div class="table-wrap"><table>
 <thead><tr id="head"></tr></thead>
 <tbody id="body"></tbody>
 </table></div>
+<div class="paywall" id="paywall" hidden>
+<div class="paywall-box">
+<h2>免费解锁全部内容</h2>
+<p>复制 <a href="https://x.com/codersoar" target="_blank" rel="noopener noreferrer">@codersoar ↗</a> 的最新帖子链接，粘贴到下方的输入框，即可免费解锁</p>
+<form class="paywall-form" id="unlock-form" novalidate>
+<input id="unlock-input" type="url" placeholder="https://x.com/codersoar/status/..." aria-label="帖子链接" autocomplete="off" />
+<button type="submit">解锁</button>
+</form>
+<p class="paywall-error" id="unlock-error" role="alert"></p>
+</div>
+</div>
+</div>
 <div style="display: flex; align-items: center; gap: 8px;font-size: 12px;">
   <a style="color: rgb(83, 125, 249)" href="https://aiznb.com">AIZNB</a> <span style="opacity: .5;">|</span> <img style="height: 16px;width: auto;margin: 12px 0;" src="https://not.aiznb.com/img?style=today&amp;url=https://aiznb.com/top-articles/">
 </div>
@@ -162,6 +189,46 @@ function esc(s) {
   return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 }
 function safeUrl(u) { return /^https?:\/\//i.test(u || "") ? u : ""; }
+
+const FREE_ROWS = 100;
+const PREVIEW_ROWS = 10; // 锁定时只渲染少量模糊行，避免对上千行做模糊
+const UNLOCK_KEY = "topArticleMusk";
+const UNLOCK_TTL = 7 * 24 * 60 * 60 * 1000;
+const UNLOCK_URL = /^https:\/\/x\.com\/codersoar\/status\/\d+.*\?\w+=/;
+const paywall = document.getElementById("paywall");
+
+function readUnlocked() {
+  try {
+    const { time } = JSON.parse(localStorage.getItem(UNLOCK_KEY));
+    return typeof time === "number" && Math.abs(Date.now() - time) < UNLOCK_TTL;
+  } catch {
+    return false;
+  }
+}
+let unlocked = readUnlocked();
+
+function positionPaywall() {
+  const first = body.querySelector("tr.locked");
+  paywall.hidden = !first;
+  if (first) paywall.style.top = `${first.offsetTop}px`;
+}
+// 窗口宽度或字体变化会改变行高，需要重新定位遮罩
+new ResizeObserver(positionPaywall).observe(body.parentElement);
+
+document.getElementById("unlock-form").onsubmit = (event) => {
+  event.preventDefault();
+  const error = document.getElementById("unlock-error");
+  if (!UNLOCK_URL.test(document.getElementById("unlock-input").value.trim())) {
+    error.textContent = "链接无效，请复制 @codersoar 帖子的完整分享链接";
+    return;
+  }
+  error.textContent = "";
+  unlocked = true;
+  try {
+    localStorage.setItem(UNLOCK_KEY, JSON.stringify({ time: Date.now() }));
+  } catch {} // 存储不可用时仅本次访问解锁
+  render();
+};
 
 function renderHead() {
   head.innerHTML = "";
@@ -272,15 +339,18 @@ function render() {
     (!selectedCategories.size || selectedCategories.has(row.category || "未分类")) &&
     (!selectedKeywords.size || [...selectedKeywords].some((keyword) => String(row.title || "").includes(keyword)))
   );
-  body.innerHTML = shown.map((r) => {
+  const visible = unlocked ? shown : shown.slice(0, FREE_ROWS + PREVIEW_ROWS);
+  body.innerHTML = visible.map((r, i) => {
+    const locked = !unlocked && i >= FREE_ROWS;
     const url = safeUrl(r.url);
-    return `<tr><td class="score">${r.score.toFixed(2)}</td><td class="title">${esc(r.title)}${r.originTitle ? `<div class="origin-title">${esc(r.originTitle)}</div>` : ""}</td>` +
+    return `<tr${locked ? ' class="locked" inert' : ""}><td class="score">${r.score.toFixed(2)}</td><td class="title">${esc(r.title)}${r.originTitle ? `<div class="origin-title">${esc(r.originTitle)}</div>` : ""}</td>` +
       `<td>${esc(CHANNELS[r.channel] || r.channel)}</td><td>${esc(r.category)}</td><td>${esc(r.author)}</td>` +
       `<td>${esc(r.reads)}</td><td>${esc(r.likes)}</td><td>${esc(r.shares)}</td>` +
       `<td>${esc(r.publishTime)}</td>` +
       `<td>${url ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">查看</a>` : ""}</td></tr>`;
   }).join("");
   status.textContent = `${shown.length} 篇文章`;
+  positionPaywall();
 }
 
 const rankModal = document.getElementById("rank-modal");
