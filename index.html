@@ -16,9 +16,12 @@ h1{margin:0;color:var(--strong);font-size:32px;font-weight:650;letter-spacing:-.
 .table-wrap{overflow-x:auto}
 .list{position:relative}
 tr.locked td{filter:blur(6px);user-select:none;pointer-events:none}
-.paywall{position:absolute;right:0;bottom:0;left:0;display:flex;align-items:flex-start;justify-content:center;padding:48px 0;background:linear-gradient(rgba(255,255,255,.2),rgba(255,255,255,.85) 60%,#fff)}
+.paywall{position:absolute;right:0;bottom:0;left:0;display:flex;align-items:flex-start;justify-content:center;padding:160px 0 48px;background:linear-gradient(rgba(255,255,255,.2),rgba(255,255,255,.85) 60%,#fff)}
 .paywall[hidden]{display:none}
-.paywall-box{width:min(100%,560px);padding:28px;border:1px solid var(--line);border-radius:12px;background:#fff;box-shadow:0 12px 40px rgba(0,0,0,.1);text-align:center}
+.paywall.as-modal{position:fixed;inset:0;z-index:10;align-items:center;padding:24px;background:rgba(0,0,0,.4)}
+.paywall .modal-close{display:none;position:absolute;top:10px;right:14px}
+.paywall.as-modal .modal-close{display:block}
+.paywall-box{position:relative;width:min(100%,560px);padding:28px;border:1px solid var(--line);border-radius:12px;background:#fff;box-shadow:0 12px 40px rgba(0,0,0,.1);text-align:center}
 .paywall-box h2{margin:0;color:var(--strong);font-size:22px;font-weight:700}
 .paywall-box p{margin:12px 0 20px;color:var(--muted);font-size:14px;line-height:1.8}
 .paywall-box p a{border-bottom:1px dotted currentColor}
@@ -112,6 +115,7 @@ a.chip:hover{text-decoration:none;border-color:var(--strong);color:var(--strong)
 </table></div>
 <div class="paywall" id="paywall" hidden>
 <div class="paywall-box">
+<button class="modal-close" id="unlock-close" type="button" aria-label="关闭">×</button>
 <h2>免费解锁全部内容</h2>
 <p>复制 <a href="https://x.com/codersoar" target="_blank" rel="noopener noreferrer">@codersoar ↗</a> 的最新帖子链接，粘贴到下方的输入框，即可免费解锁</p>
 <form class="paywall-form" id="unlock-form" novalidate>
@@ -190,7 +194,7 @@ function esc(s) {
 }
 function safeUrl(u) { return /^https?:\/\//i.test(u || "") ? u : ""; }
 
-const FREE_ROWS = 100;
+const FREE_ROWS = 50;
 const PREVIEW_ROWS = 10; // 锁定时只渲染少量模糊行，避免对上千行做模糊
 const UNLOCK_KEY = "topArticleMusk";
 const UNLOCK_TTL = 7 * 24 * 60 * 60 * 1000;
@@ -208,12 +212,31 @@ function readUnlocked() {
 let unlocked = readUnlocked();
 
 function positionPaywall() {
+  if (paywall.classList.contains("as-modal")) return;
   const first = body.querySelector("tr.locked");
   paywall.hidden = !first;
   if (first) paywall.style.top = `${first.offsetTop}px`;
 }
 // 窗口宽度或字体变化会改变行高，需要重新定位遮罩
 new ResizeObserver(positionPaywall).observe(body.parentElement);
+
+// 同一张解锁卡片：平时盖在模糊行上，点击筛选/排序时切换为弹窗
+function openUnlockModal() {
+  paywall.classList.add("as-modal");
+  paywall.style.top = "";
+  paywall.hidden = false;
+  paywall.setAttribute("role", "dialog");
+  paywall.setAttribute("aria-modal", "true");
+  paywall.setAttribute("aria-label", "免费解锁全部内容");
+  document.getElementById("unlock-input").focus();
+}
+function closeUnlockModal() {
+  paywall.classList.remove("as-modal");
+  for (const name of ["role", "aria-modal", "aria-label"]) paywall.removeAttribute(name);
+  positionPaywall();
+}
+document.getElementById("unlock-close").onclick = closeUnlockModal;
+paywall.onclick = (event) => { if (event.target === paywall && paywall.classList.contains("as-modal")) closeUnlockModal(); };
 
 document.getElementById("unlock-form").onsubmit = (event) => {
   event.preventDefault();
@@ -227,6 +250,7 @@ document.getElementById("unlock-form").onsubmit = (event) => {
   try {
     localStorage.setItem(UNLOCK_KEY, JSON.stringify({ time: Date.now() }));
   } catch {} // 存储不可用时仅本次访问解锁
+  closeUnlockModal();
   render();
 };
 
@@ -239,7 +263,7 @@ function renderHead() {
       b.className = "sort-button";
       b.textContent = c.label;
       b.setAttribute("aria-sort", sortKey === c.key ? (dir > 0 ? "ascending" : "descending") : "none");
-      b.onclick = () => { if (sortKey === c.key) dir = -dir; else { sortKey = c.key; dir = -1; } render(); };
+      b.onclick = () => { if (!unlocked) return openUnlockModal(); if (sortKey === c.key) dir = -dir; else { sortKey = c.key; dir = -1; } render(); };
       th.appendChild(b);
     } else th.textContent = c.label;
     head.appendChild(th);
@@ -257,7 +281,7 @@ function renderFilters() {
     b.setAttribute("aria-pressed", selected.has(ch));
     b.append(CHANNELS[ch] || ch || "未知");
     const s = document.createElement("span"); s.textContent = n; b.appendChild(s);
-    b.onclick = () => { selected.has(ch) ? selected.delete(ch) : selected.add(ch); renderFilters(); render(); };
+    b.onclick = () => { if (!unlocked) return openUnlockModal(); selected.has(ch) ? selected.delete(ch) : selected.add(ch); renderFilters(); render(); };
     filters.appendChild(b);
   }
 }
@@ -415,7 +439,7 @@ document.getElementById("rank-close").onclick = () => rankModal.classList.remove
 rankModal.onclick = (e) => { if (e.target === rankModal) rankModal.classList.remove("open"); };
 
 const moreFilterModal = document.getElementById("more-filter-modal");
-document.getElementById("more-filter-btn").onclick = () => { renderMoreFilters(); moreFilterModal.classList.add("open"); };
+document.getElementById("more-filter-btn").onclick = () => { if (!unlocked) return openUnlockModal(); renderMoreFilters(); moreFilterModal.classList.add("open"); };
 document.getElementById("more-filter-close").onclick = () => moreFilterModal.classList.remove("open");
 moreFilterModal.onclick = (event) => { if (event.target === moreFilterModal) moreFilterModal.classList.remove("open"); };
 document.getElementById("filter-clear").onclick = () => {
@@ -431,6 +455,7 @@ document.addEventListener("keydown", (event) => {
   if (event.key === "Escape") {
     rankModal.classList.remove("open");
     moreFilterModal.classList.remove("open");
+    closeUnlockModal();
   }
 });
 
