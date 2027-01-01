@@ -264,7 +264,7 @@ function renderHead() {
       b.className = "sort-button";
       b.textContent = c.label;
       b.setAttribute("aria-sort", sortKey === c.key ? (dir > 0 ? "ascending" : "descending") : "none");
-      b.onclick = () => { if (!unlocked) return openUnlockModal(); if (sortKey === c.key) dir = -dir; else { sortKey = c.key; dir = -1; } render(); };
+      b.onclick = () => { if (sortKey === c.key) dir = -dir; else { sortKey = c.key; dir = -1; } render(); };
       th.appendChild(b);
     } else th.textContent = c.label;
     head.appendChild(th);
